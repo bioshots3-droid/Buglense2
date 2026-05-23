@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a1a0f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BugLens" />
+  <meta name="description" content="AI-powered insect species identification" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.svg" />
+  <title>BugLens — Insect Identifier</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="grain"></div>
+
+  <!-- Splash Screen -->
+  <div class="splash" id="splash">
+    <div class="splash-inner">
+      <div class="splash-icon">🔬</div>
+      <h1 class="splash-title">BugLens</h1>
+      <p class="splash-sub">AI Species Identification</p>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div class="app" id="app">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <span class="logo-icon">🔬</span>
+        <span class="logo-text">BugLens</span>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" id="historyBtn" title="History">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main View -->
+    <main class="main" id="mainView">
+
+      <!-- Camera / Image Area -->
+      <div class="capture-zone" id="captureZone">
+        <div class="capture-idle" id="captureIdle">
+          <div class="capture-ring">
+            <div class="capture-ring-inner">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </div>
+          </div>
+          <p class="capture-hint">Point at an insect &amp; capture</p>
+          <p class="capture-sub">or upload a photo from your gallery</p>
+        </div>
+
+        <!-- Preview image -->
+        <div class="preview-wrap" id="previewWrap" style="display:none">
+          <img id="previewImg" src="" alt="Captured insect" />
+          <button class="clear-btn" id="clearBtn">✕</button>
+          <div class="scan-line" id="scanLine"></div>
+        </div>
+
+        <!-- Video stream -->
+        <video id="videoStream" autoplay playsinline muted style="display:none"></video>
+        <canvas id="snapCanvas" style="display:none"></canvas>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="actions" id="actionBar">
+        <button class="btn-upload" id="uploadBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Gallery
+        </button>
+        <button class="btn-camera" id="cameraBtn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M20 7h-3.5L15 5H9L7.5 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/></svg>
+        </button>
+        <button class="btn-identify" id="identifyBtn" style="display:none">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Identify
+        </button>
+      </div>
+
+      <input type="file" id="fileInput" accept="image/*" style="display:none" />
+
+      <!-- Live Camera Controls -->
+      <div class="camera-controls" id="cameraControls" style="display:none">
+        <button class="snap-btn" id="snapBtn">
+          <span class="snap-inner"></span>
+        </button>
+        <button class="cancel-cam" id="cancelCamBtn">Cancel</button>
+      </div>
+
+    </main>
+
+    <!-- Result Panel -->
+    <div class="result-panel" id="resultPanel" style="display:none">
+      <div class="result-header">
+        <button class="back-btn" id="backBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          Back
+        </button>
+        <span class="result-label">Identification</span>
+        <button class="save-btn" id="saveBtn">Save</button>
+      </div>
+      <div class="result-image-wrap">
+        <img id="resultImg" src="" alt="" />
+      </div>
+      <div class="result-body" id="resultBody">
+        <!-- Filled by JS -->
+      </div>
+    </div>
+
+    <!-- History Panel -->
+    <div class="history-panel" id="historyPanel" style="display:none">
+      <div class="history-header">
+        <button class="back-btn" id="historyBackBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          Back
+        </button>
+        <span class="result-label">My Sightings</span>
+        <button class="clear-history-btn" id="clearHistoryBtn">Clear</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay" style="display:none">
+    <div class="loading-box">
+      <div class="loading-bug">🦋</div>
+      <div class="loading-dots">
+        <span></span><span></span><span></span>
+      </div>
+      <p class="loading-text">Analyzing specimen…</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
